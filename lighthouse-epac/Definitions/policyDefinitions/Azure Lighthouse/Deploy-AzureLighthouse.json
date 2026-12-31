@@ -1,0 +1,156 @@
+{
+  "name": "Deploy-AzureLighthouse",
+  "properties": {
+    "displayName": "Deploy Azure Lighthouse",
+    "description": "Policy to enforce Lighthouse on subscriptions, delegating mgmt to MSP",
+    "mode": "All",
+    "policyType": "Custom",
+    "metadata": {
+      "category": "Lighthouse",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "managedByTenantId": {
+        "type": "String",
+        "metadata": {
+          "description": "Add the tenant id provided by the MSP."
+        }
+      },
+      "managedByName": {
+        "type": "String",
+        "metadata": {
+          "description": "Add the tenant name of the provided MSP."
+        }
+      },
+      "managedByDescription": {
+        "type": "String",
+        "metadata": {
+          "description": "Add the description of the offer provided by the MSP."
+        }
+      },
+      "managedByAuthorizations": {
+        "type": "Array",
+        "metadata": {
+          "description": "Specify an array of objects, containing tuples of Azure Active Directory principalId, a Azure roleDefinitionId, and an optional principalIdDisplayName. The roleDefinition specified is granted to the principalId in the provider's Active Directory and the principalIdDisplayName is visible to customers."
+        }
+      },
+      "eligibleAuthorizations": {
+        "type": "Array",
+        "metadata": {
+          "description": "Provide the authorizations that will have just-in-time role assignments on customer environments with or without support for approvals from the managing tenant."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deployIfNotExists",
+        "details": {
+          "type": "Microsoft.ManagedServices/registrationDefinitions",
+          "deploymentScope": "Subscription",
+          "existenceScope": "Subscription",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
+            "/providers/Microsoft.Authorization/roleDefinitions/18d7d88d-d35e-4fb5-a5c3-7773c20a72d9"
+          ],
+          "existenceCondition": {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ManagedServices/registrationDefinitions"
+              },
+              {
+                "field": "Microsoft.ManagedServices/registrationDefinitions/managedByTenantId",
+                "equals": "[parameters('managedByTenantId')]"
+              },
+              {
+                "field": "Microsoft.ManagedServices/registrationDefinitions/registrationDefinitionName",
+                "equals": "[parameters('managedByName')]"
+              }
+            ]
+          },
+          "deployment": {
+            "location": "westeurope",
+            "properties": {
+              "mode": "incremental",
+              "parameters": {
+                "managedByTenantId": {
+                  "value": "[parameters('managedByTenantId')]"
+                },
+                "managedByName": {
+                  "value": "[parameters('managedByName')]"
+                },
+                "managedByDescription": {
+                  "value": "[parameters('managedByDescription')]"
+                },
+                "managedByAuthorizations": {
+                  "value": "[parameters('managedByAuthorizations')]"
+                },
+                "eligibleAuthorizations": {
+                  "value": "[parameters('eligibleAuthorizations')]"
+                }
+              },
+              "template": {
+                "$schema": "https://schema.management.azure.com/2018-05-01/subscriptionDeploymentTemplate.json#",
+                "contentVersion": "1.0.0.0",
+                "parameters": {
+                  "managedByTenantId": {
+                    "type": "string"
+                  },
+                  "managedByName": {
+                    "type": "string"
+                  },
+                  "managedByDescription": {
+                    "type": "string"
+                  },
+                  "managedByAuthorizations": {
+                    "type": "array"
+                  },
+                  "eligibleAuthorizations": {
+                    "type": "array"
+                  }
+                },
+                "variables": {
+                  "managedByRegistrationName": "[guid(parameters('managedByName'))]",
+                  "managedByAssignmentName": "[guid(parameters('managedByName'))]"
+                },
+                "resources": [
+                  {
+                    "type": "Microsoft.ManagedServices/registrationDefinitions",
+                    "apiVersion": "2022-10-01",
+                    "name": "[variables('managedByRegistrationName')]",
+                    "properties": {
+                      "registrationDefinitionName": "[parameters('managedByName')]",
+                      "description": "[parameters('managedByDescription')]",
+                      "managedByTenantId": "[parameters('managedByTenantId')]",
+                      "authorizations": "[parameters('managedByAuthorizations')]",
+                      "eligibleAuthorizations": "[parameters('eligibleAuthorizations')]"
+                    }
+                  },
+                  {
+                    "type": "Microsoft.ManagedServices/registrationAssignments",
+                    "apiVersion": "2022-10-01",
+                    "name": "[variables('managedByAssignmentName')]",
+                    "dependsOn": [
+                      "[resourceId('Microsoft.ManagedServices/registrationDefinitions/', variables('managedByRegistrationName'))]"
+                    ],
+                    "properties": {
+                      "registrationDefinitionId": "[resourceId('Microsoft.ManagedServices/registrationDefinitions/',variables('managedByRegistrationName'))]"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

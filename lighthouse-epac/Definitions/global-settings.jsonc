@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/global-settings-schema.json",
+  "pacOwnerId": "00000000-0000-0000-0000-000000000001",
+  "pacEnvironments": [
+    {
+      "pacSelector": "pacbaseline",
+      "cloud": "AzureCloud",
+      "tenantId": "11111111-1111-1111-1111-111111111111",
+      "deploymentRootScope": "/providers/Microsoft.Management/managementGroups/alz",
+      "desiredState": {
+        "strategy": "ownedOnly",
+        "keepDfcSecurityAssignments": true,
+        "doNotDisableDeprecatedPolicies": false
+      },
+      "globalNotScopes": [],
+      "managedIdentityLocation": "westeurope"
+    }
+  ]
+}

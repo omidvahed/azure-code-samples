@@ -1,0 +1,28 @@
+Resources
+| where type =~ 'microsoft.compute/virtualmachines'
+| extend imagePublisher = tostring(properties.storageProfile.imageReference.publisher)
+| extend imageOffer = tostring(properties.storageProfile.imageReference.offer)
+| extend imageSku = tostring(properties.storageProfile.imageReference.sku)
+| extend vmSize = tostring(properties.hardwareProfile.vmSize)
+| extend legacyVmNvaTagPresent = bag_has_key(tags, 'LegacyVMNVA')
+| where imagePublisher has_any (
+    'fortinet',
+    'paloalto',
+    'checkpoint',
+    'cisco',
+    'f5',
+    'citrix',
+    'barracuda'
+)
+| project
+    subscriptionId,
+    resourceGroup,
+    vmName = name,
+    location,
+    vmSize,
+    imagePublisher,
+    imageOffer,
+    imageSku,
+    legacyVmNvaTagPresent,
+    vmId = id
+| order by imagePublisher asc, vmName asc

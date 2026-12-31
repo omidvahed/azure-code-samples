@@ -1,0 +1,21 @@
+AzureDiagnostics
+| where ResourceType == "APPLICATIONGATEWAYS"
+| where OperationName == "ApplicationGatewayAccess"
+| extend
+    SrcIP   = tostring(clientIP_s),
+    SrcPort = toint(clientPort_d),
+    Routed  = tostring(serverRouted_s)
+| extend
+    DstIP   = tostring(split(Routed, ":")[0]),
+    DstPort = toint(split(Routed, ":")[1])
+| project
+    TimeGenerated,
+    SrcIP, SrcPort,
+    DstIP, DstPort,
+    Host    = tostring(coalesce(column_ifexists("originalHost_s",""), column_ifexists("host_s",""))),
+    Method  = tostring(column_ifexists("httpMethod_s","")),
+    Uri     = tostring(column_ifexists("requestUri_s","")),
+    Status  = toint(column_ifexists("httpStatus_d", long(null))),
+    Tls     = tostring(column_ifexists("sslProtocol_s","")),
+    TimeTakenMs = todouble(column_ifexists("timeTaken_d", real(null)))
+| order by TimeGenerated desc

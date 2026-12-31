@@ -1,0 +1,20 @@
+AzureDiagnostics
+| where ResourceType == "APPLICATIONGATEWAYS"
+| where Category == "ApplicationGatewayFirewallLog"
+| extend
+    Action   = tostring(column_ifexists("action_s","")),
+    ClientIP = tostring(column_ifexists("clientIp_s","")),
+    Host     = tostring(coalesce(column_ifexists("originalHost_s",""), column_ifexists("host_s",""))),
+    Uri      = tostring(column_ifexists("requestUri_s","")),
+    RuleId   = tostring(column_ifexists("ruleId_s",""))
+| where Action in ("Detected","Matched")
+| summarize
+    Detections = count(),
+    Hosts = make_set(Host, 5),
+    TopUris = make_set(Uri, 8),
+    TopRules = make_set(RuleId, 10),
+    FirstSeen=min(TimeGenerated),
+    LastSeen=max(TimeGenerated)
+  by ClientIP
+| order by Detections desc
+| take 50

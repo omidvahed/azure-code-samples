@@ -1,0 +1,10 @@
+**
+!constraints.txt
+!network-demo-frontend/
+!network-demo-frontend/app.py
+!network-demo-frontend/requirements.txt
+!network-demo-frontend/Dockerfile
+!network-demo-backend/
+!network-demo-backend/app.py
+!network-demo-backend/requirements.txt
+!network-demo-backend/Dockerfile

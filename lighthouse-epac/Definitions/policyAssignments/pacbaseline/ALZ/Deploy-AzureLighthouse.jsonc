@@ -1,0 +1,93 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-assignment-schema.json",
+  "nodeName": "root/AzureLighthouse",
+  "assignment": {
+    "name": "Deploy-AzureLighthouse",
+    "displayName": "Deploy Azure Lighthouse",
+    "description": "Enforces Azure Lighthouse delegation to MSP tenant"
+  },
+  "definitionEntry": {
+    "policyName": "Deploy-AzureLighthouse",
+    "displayName": "Deploy Azure Lighthouse"
+  },
+  "definitionVersion": null,
+  "enforcementMode": "Default",
+  "parameters": {
+    "managedByTenantId": "22222222-2222-2222-2222-222222222222",
+    "managedByName": "Fabrikam",
+    "managedByDescription": "Managed services for the subscriptions of Contoso",
+    "managedByAuthorizations": [
+      {
+        "principalId": "00000001-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Reader",
+        "roleDefinitionId": "acdd72a7-3385-48ef-bd42-f606fba81ae7"
+      },
+      {
+        "principalId": "00000002-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Support requests",
+        "roleDefinitionId": "cfd33db0-3dd1-45e3-aa9d-cdbdf3b6f24e"
+      },
+      {
+        "principalId": "00000003-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Automation (role assignment)",
+        "roleDefinitionId": "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9",
+        "delegatedRoleDefinitionIds": [
+          "b24988ac-6180-42a0-ab88-20f7382dd24c",
+          "92aaf0da-9dab-42b6-94a3-d43ce8d16293"
+        ]
+      }
+    ],
+    "eligibleAuthorizations": [
+      {
+        "principalId": "00000004-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Contributor",
+        "roleDefinitionId": "b24988ac-6180-42a0-ab88-20f7382dd24c",
+        "justInTimeAccessPolicy": {
+          "multiFactorAuthProvider": "Azure",
+          "maximumActivationDuration": "PT8H"
+        }
+      },
+      {
+        "principalId": "00000005-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Network Contributor",
+        "roleDefinitionId": "4d97b98b-1d4f-4787-a291-c67834d212e7",
+        "justInTimeAccessPolicy": {
+          "multiFactorAuthProvider": "Azure",
+          "maximumActivationDuration": "PT8H"
+        }
+      },
+      {
+        "principalId": "00000006-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Backup Operator",
+        "roleDefinitionId": "00c29273-979b-4161-815c-10b084fb9324",
+        "justInTimeAccessPolicy": {
+          "multiFactorAuthProvider": "Azure",
+          "maximumActivationDuration": "PT8H"
+        }
+      },
+      {
+        "principalId": "00000007-aaaa-bbbb-cccc-dddddddddddd",
+        "principalIdDisplayName": "Azure Lighthouse - Security Reader",
+        "roleDefinitionId": "39bc4728-0917-49c7-9d2c-d95423bc2eb4",
+        "justInTimeAccessPolicy": {
+          "multiFactorAuthProvider": "Azure",
+          "maximumActivationDuration": "PT8H"
+        }
+      }
+    ]
+  },
+  "managedIdentityLocations": {
+    "*": "westeurope"
+  },
+  "identity": "SystemAssigned",
+  "nonComplianceMessages": [
+    {
+      "message": "Azure Lighthouse is not deployed to all subscriptions"
+    }
+  ],
+  "scope": {
+    "pacbaseline": [
+      "/providers/Microsoft.Management/managementGroups/alz"
+    ]
+  }
+}

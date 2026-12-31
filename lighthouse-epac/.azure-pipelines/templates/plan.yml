@@ -1,0 +1,34 @@
+parameters:
+  - name: serviceConnection
+    type: string
+  - name: pacEnvironmentSelector
+    type: string
+
+steps:
+  - checkout: self
+  - task: AzurePowerShell@5
+    name: Plan
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      azurePowerShellVersion: LatestVersion
+      pwsh: true
+      ScriptType: InlineScript
+      Inline: |
+        $ErrorActionPreference = 'Stop'
+        $InformationPreference = 'Continue'
+        try {
+          ./Scripts/Deploy/Build-DeploymentPlans.ps1 -PacEnvironmentSelector ${{ parameters.pacEnvironmentSelector }} -DefinitionsRootFolder "$(PAC_DEFINITIONS_FOLDER)" -OutputFolder "$(PAC_OUTPUT_FOLDER)" -DevOpsType "ado" -InformationAction Continue
+        } catch {
+          Write-Host "##vso[task.logissue type=error]Build-DeploymentPlans failed."
+          Write-Host "##vso[task.logissue type=error]$($_ | Out-String)"
+          if ($_.ScriptStackTrace) {
+            Write-Host "##vso[task.logissue type=error]ScriptStackTrace: $($_.ScriptStackTrace)"
+          }
+          if ($_.Exception) {
+            Write-Host "##vso[task.logissue type=error]Exception: $($_.Exception.ToString())"
+          }
+          throw
+        }
+  - publish: "$(PAC_OUTPUT_FOLDER)"
+    artifact: "plans-${{ parameters.pacEnvironmentSelector }}"
+    condition: and(succeeded(), or(eq(variables['Plan.deployPolicyChanges'], 'yes'), eq(variables['Plan.deployRoleChanges'], 'yes')))

@@ -1,0 +1,13 @@
+$ORIGIN <your-environment-name>.westeurope.azurecontainerapps.io.
+$TTL 86400
+
+; Wildcard A record -> CAE private IP
+*   86400   IN  A   10.10.1.192
+
+@   3600    IN  SOA azureprivatedns.net. azureprivatedns-host.microsoft.com. (
+    1       ; serial
+    3600    ; refresh
+    300     ; retry
+    2419200 ; expire
+    10      ; minimum
+)

@@ -1,0 +1,20 @@
+Resources
+| where type =~ 'microsoft.compute/virtualmachines'
+| where tostring(tags) contains 'LegacyVMNVA'
+| extend legacyTag = tostring(tags['LegacyVMNVA'])
+| extend tagStatus = case(
+    legacyTag =~ 'true', 'Present - true',
+    isempty(legacyTag), 'Present - empty value',
+    strcat('Present - value: ', legacyTag)
+)
+| project
+    tenantId,
+    subscriptionId,
+    resourceGroup,
+    vmName = name,
+    location,
+    vmSize = tostring(properties.hardwareProfile.vmSize),
+    tagStatus,
+    legacyTag,
+    id
+| order by subscriptionId asc, resourceGroup asc, vmName asc

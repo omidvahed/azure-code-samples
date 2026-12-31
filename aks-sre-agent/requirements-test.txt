@@ -1,0 +1,5 @@
+-c constraints.txt
+-r network-demo-frontend/requirements.txt
+-r network-demo-backend/requirements.txt
+pytest==9.2.0
+PyYAML==6.0.3

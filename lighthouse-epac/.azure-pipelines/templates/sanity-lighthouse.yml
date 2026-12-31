@@ -1,0 +1,23 @@
+parameters:
+  - name: serviceConnection
+    type: string
+  - name: pacEnvironmentSelector
+    type: string
+  - name: policyAssignmentName
+    type: string
+    default: Deploy-AzureLighthouse
+
+steps:
+  - checkout: self
+  - task: AzurePowerShell@5
+    name: SanityLighthouse
+    displayName: Audit Azure Lighthouse Delegations
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      pwsh: true
+      azurePowerShellVersion: LatestVersion
+      ScriptType: InlineScript
+      Inline: |
+        ./Scripts/Operations/Get-AzLighthouseDelegationSanity.ps1 -PacEnvironmentSelector ${{ parameters.pacEnvironmentSelector }} -DefinitionsRootFolder "$(PAC_DEFINITIONS_FOLDER)" -PolicyAssignmentName "${{ parameters.policyAssignmentName }}" -OutputPath "$(PAC_OUTPUT_FOLDER)/lighthouse-sanity-${{ parameters.pacEnvironmentSelector }}.json" -Interactive $false -InformationAction Continue
+  - publish: "$(PAC_OUTPUT_FOLDER)/lighthouse-sanity-${{ parameters.pacEnvironmentSelector }}.json"
+    artifact: "lighthouse-sanity-${{ parameters.pacEnvironmentSelector }}"

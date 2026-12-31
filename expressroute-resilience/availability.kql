@@ -1,0 +1,4 @@
+AzureMetrics
+| where MetricName in~ ("ArpAvailability", "BgpAvailability")
+| summarize Availability = avg(Average) by bin(TimeGenerated, 5m), MetricName, Resource
+| render timechart

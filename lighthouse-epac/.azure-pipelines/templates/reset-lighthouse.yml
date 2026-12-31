@@ -1,0 +1,21 @@
+parameters:
+  - name: serviceConnection
+    type: string
+  - name: pacEnvironmentSelector
+    type: string
+  - name: policyAssignmentName
+    type: string
+    default: Deploy-AzureLighthouse
+
+steps:
+  - checkout: self
+  - task: AzurePowerShell@5
+    name: ResetLighthouse
+    displayName: Reset Azure Lighthouse Delegations If Needed
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      pwsh: true
+      azurePowerShellVersion: LatestVersion
+      ScriptType: InlineScript
+      Inline: |
+        ./Scripts/Operations/Reset-AzLighthouseDelegations.ps1 -PacEnvironmentSelector ${{ parameters.pacEnvironmentSelector }} -DefinitionsRootFolder "$(PAC_DEFINITIONS_FOLDER)" -PolicyAssignmentName "${{ parameters.policyAssignmentName }}" -Interactive $false -FailOnDeleteError -InformationAction Continue
